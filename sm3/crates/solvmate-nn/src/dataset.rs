@@ -733,7 +733,7 @@ pub fn evaluate_model(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn score_subset(
+pub(crate) fn score_subset(
     model: &SolvmateModel,
     tape: &mut Tape,
     z_solu: &[f32],
@@ -792,7 +792,7 @@ fn score_subset(
     (joint_ranked, pair_ranked, sub_abs, sub_true)
 }
 
-fn ols_slope(xs: &[f64], ys: &[f64]) -> Option<f64> {
+pub(crate) fn ols_slope(xs: &[f64], ys: &[f64]) -> Option<f64> {
     if xs.len() < 2
         || xs.len() != ys.len()
         || !xs.iter().all(|v| v.is_finite())
@@ -818,7 +818,7 @@ fn ols_slope(xs: &[f64], ys: &[f64]) -> Option<f64> {
 }
 
 /// Returns up to `max_k` indices uniformly spanning `0..n` (covering both endpoints when `n > max_k >= 2`).
-fn evenly_spaced_indices(n: usize, max_k: usize) -> Vec<usize> {
+pub(crate) fn evenly_spaced_indices(n: usize, max_k: usize) -> Vec<usize> {
     if n <= max_k {
         return (0..n).collect();
     }
@@ -851,16 +851,17 @@ fn uf_union(parent: &mut [usize], a: usize, b: usize) {
     }
 }
 
-/// Computes a stereo-stripped, largest-fragment canonical SMILES key for solute split grouping.
+/// Extracts the stereo-stripped, salt-neutralized, largest-fragment parent [`Molecule`].
 ///
-/// Groups anhydrous/hydrate forms, salts/free bases, enantiomers, racemates, and diastereomers
-/// sharing the same organic parent connectivity so they never leak across train/val/test splits.
+/// Used both by [`parent_connectivity_key`] (for leak-free split & hold-out deduplication)
+/// and for parent-structure ECFP4 fingerprint similarity so counterions/hydrates do not
+/// distort structural similarity against training solutes.
 #[must_use]
 #[allow(clippy::too_many_lines)]
-pub fn parent_connectivity_key(mol: &Molecule) -> String {
+pub fn parent_molecule(mol: &Molecule) -> Molecule {
     let n = mol.atoms.len();
     if n == 0 {
-        return String::new();
+        return Molecule::new();
     }
 
     let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n];
@@ -892,7 +893,7 @@ pub fn parent_connectivity_key(mol: &Molecule) -> String {
     }
 
     let multi_component = components.len() > 1;
-    let mut best: Option<(usize, usize, String)> = None;
+    let mut best: Option<(usize, usize, String, Molecule)> = None;
 
     for comp in &components {
         let heavy_count = comp
@@ -963,16 +964,32 @@ pub fn parent_connectivity_key(mol: &Molecule) -> String {
 
         perceive(&mut sub);
         let can = to_canonical_smiles(&sub);
-        let candidate = (heavy_count, comp.len(), can);
-        if best.as_ref().is_none_or(|cur| candidate > *cur) {
-            best = Some(candidate);
+        let is_better = best.as_ref().is_none_or(|(bh, bl, bc, _)| {
+            (heavy_count, comp.len(), can.as_str()) > (*bh, *bl, bc.as_str())
+        });
+        if is_better {
+            best = Some((heavy_count, comp.len(), can, sub));
         }
     }
 
-    best.map_or_else(String::new, |(_, _, can)| can)
+    best.map_or_else(Molecule::new, |(_, _, _, sub)| sub)
 }
 
-fn mean_slice(xs: &[f64]) -> f64 {
+/// Computes a stereo-stripped, largest-fragment canonical SMILES key for solute split grouping.
+///
+/// Groups anhydrous/hydrate forms, salts/free bases, enantiomers, racemates, and diastereomers
+/// sharing the same organic parent connectivity so they never leak across train/val/test splits.
+#[must_use]
+pub fn parent_connectivity_key(mol: &Molecule) -> String {
+    let parent = parent_molecule(mol);
+    if parent.num_atoms() == 0 {
+        String::new()
+    } else {
+        to_canonical_smiles(&parent)
+    }
+}
+
+pub(crate) fn mean_slice(xs: &[f64]) -> f64 {
     if xs.is_empty() {
         return 0.0;
     }
@@ -982,7 +999,7 @@ fn mean_slice(xs: &[f64]) -> f64 {
     }
 }
 
-fn median_slice(xs: &mut [f64]) -> f64 {
+pub(crate) fn median_slice(xs: &mut [f64]) -> f64 {
     if xs.is_empty() {
         return 0.0;
     }
@@ -995,7 +1012,7 @@ fn median_slice(xs: &mut [f64]) -> f64 {
     }
 }
 
-fn regression_metrics(y_true: &[f64], y_pred: &[f64]) -> (f64, f64, f64) {
+pub(crate) fn regression_metrics(y_true: &[f64], y_pred: &[f64]) -> (f64, f64, f64) {
     if y_true.is_empty() {
         return (0.0, 0.0, 0.0);
     }
@@ -1096,7 +1113,7 @@ fn average_ranks(vals: &[f64]) -> Vec<f64> {
     ranks
 }
 
-fn pearson_r(x: &[f64], y: &[f64]) -> Option<f64> {
+pub(crate) fn pearson_r(x: &[f64], y: &[f64]) -> Option<f64> {
     if x.len() != y.len()
         || x.len() < 2
         || !x.iter().all(|v| v.is_finite())
@@ -1128,7 +1145,7 @@ fn pearson_r(x: &[f64], y: &[f64]) -> Option<f64> {
 }
 
 /// Splits the first `max_cols` fields of an RFC 4180 CSV line (handling quoted commas).
-fn csv_first_cols(line: &str, max_cols: usize) -> Vec<String> {
+pub(crate) fn csv_first_cols(line: &str, max_cols: usize) -> Vec<String> {
     let mut cols = Vec::with_capacity(max_cols);
     let mut cur = String::new();
     let mut in_quotes = false;
