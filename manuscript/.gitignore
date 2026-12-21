@@ -1,0 +1,14 @@
+.cache/
+.conda-env/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+ESI.pdf
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc

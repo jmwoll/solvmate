@@ -1,0 +1,15 @@
+\footnotesize
+\begin{tabular}{@{}p{5.6cm}rp{8.4cm}@{}}
+\toprule
+file & rows & content \\
+\midrule
+\code{splits\_rows.csv} & 122,249 & split (train/valid/test) of every BigSolDB~2.2 measurement for seeds 42--44, by 0-based row index of \code{BigSolDBv2.2.csv} \\
+\code{splits\_solutes.csv} & 1,624 & split and group of every BigSolDB~2.2 solute for seeds 42--44 \\
+\code{external\_per\_solute\_sm3.csv} & 8,781 & per-solute metrics and similarity to the training set of Solvmate~3.0 on every external set, seeds 42--44 (S5) \\
+\code{external\_per\_solute\_sm3\_vs\_chemprop.tsv} & 5,273 & per-solute metrics of Solvmate~3.0 and Chemprop~v2, mean over seeds (S5) \\
+\code{s1\_tautomer\_leaks.csv} & 38 & external solutes matched to BigSolDB~2.2 solutes (S1) \\
+\code{s2\_curve\_fits.csv} & 10,601 & linear, van~'t~Hoff and Apelblat fits of the BigSolDB~2.2 curves (S2) \\
+\code{s2\_apelblat\_vs\_vanthoff\_by\_form.csv} & 10,759 & curvature test per form-split curve (S2) \\
+\code{s6\_per\_solvent.csv} & 71 & errors by solvent (S6) \\
+\bottomrule
+\end{tabular}

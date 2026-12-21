@@ -1,0 +1,30 @@
+\scriptsize
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+dataset & head & $\rho_\mathrm{all}$ & $\rho_\mathrm{cs}$ & abs MAE & $\Delta T$ MAE & $\Delta H_\mathrm{sol}$ MAE & $\rho_{\Delta H}$ \\
+\midrule
+BigSolDB 2.2 test & van~'t~Hoff & 0.821$\pm$0.021 & 0.718$\pm$0.028 & 0.663$\pm$0.038 & 0.116$\pm$0.006 & 9.6$\pm$0.3 & 0.338$\pm$0.045 \\
+ & Apelblat & 0.807$\pm$0.029 & 0.697$\pm$0.051 & 0.674$\pm$0.029 & 0.122$\pm$0.002 & 10.0$\pm$0.2 & 0.316$\pm$0.011 \\
+\midrule
+SolProp Exp & van~'t~Hoff & 0.847$\pm$0.028 & 0.700$\pm$0.045 & 0.610$\pm$0.101 & 0.176$\pm$0.007 & 7.6$\pm$0.7 & 0.484$\pm$0.253 \\
+ & Apelblat & 0.808$\pm$0.011 & 0.670$\pm$0.036 & 0.654$\pm$0.063 & 0.209$\pm$0.005 & 10.5$\pm$0.5 & 0.140$\pm$0.096 \\
+\midrule
+SolProp Exp-HighT & van~'t~Hoff & 0.979$\pm$0.002 & 0.733$\pm$0.306 & 1.248$\pm$0.070 & 0.470$\pm$0.047 & 32.3$\pm$2.7 & 0.400$\pm$0.351 \\
+ & Apelblat & 0.926$\pm$0.037 & 0.667$\pm$0.231 & 1.660$\pm$0.204 & 0.541$\pm$0.102 & 36.4$\pm$6.8 & 0.478$\pm$0.077 \\
+\midrule
+MixtureSolDB pure & van~'t~Hoff & 0.796$\pm$0.053 & 0.824$\pm$0.014 & 0.962$\pm$0.038 & 0.181$\pm$0.016 & 11.8$\pm$0.5 & 0.077$\pm$0.111 \\
+ & Apelblat & 0.822$\pm$0.012 & 0.845$\pm$0.025 & 0.972$\pm$0.027 & 0.179$\pm$0.010 & 12.3$\pm$0.7 & 0.177$\pm$0.072 \\
+\midrule
+MixtureSolDB binary & van~'t~Hoff & 0.786$\pm$0.028 & 0.788$\pm$0.022 & 0.842$\pm$0.016 & 0.117$\pm$0.007 & 10.0$\pm$0.6 & 0.157$\pm$0.028 \\
+ & Apelblat & 0.789$\pm$0.013 & 0.800$\pm$0.025 & 0.835$\pm$0.062 & 0.117$\pm$0.001 & 10.2$\pm$0.2 & 0.135$\pm$0.055 \\
+\midrule
+ONSC & van~'t~Hoff & 0.714$\pm$0.011 & 0.676$\pm$0.016 & 1.034$\pm$0.040 & -- & -- & -- \\
+ & Apelblat & 0.712$\pm$0.017 & 0.667$\pm$0.020 & 1.029$\pm$0.011 & -- & -- & -- \\
+\midrule
+Novartis OOD & van~'t~Hoff & 0.503$\pm$0.030 & 0.503$\pm$0.030 & -- & -- & -- & -- \\
+ & Apelblat & 0.497$\pm$0.004 & 0.497$\pm$0.004 & -- & -- & -- & -- \\
+\midrule
+Pooled pure & van~'t~Hoff & 0.749$\pm$0.007 & 0.675$\pm$0.008 & 0.987$\pm$0.041 & 0.258$\pm$0.011 & 14.9$\pm$0.6 & 0.259$\pm$0.077 \\
+ & Apelblat & 0.743$\pm$0.015 & 0.666$\pm$0.022 & 1.015$\pm$0.010 & 0.278$\pm$0.027 & 17.0$\pm$1.8 & 0.202$\pm$0.052 \\
+\bottomrule
+\end{tabular}

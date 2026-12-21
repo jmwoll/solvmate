@@ -1,0 +1,25 @@
+\footnotesize
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+dataset & metric & solutes & Apelblat & van~'t~Hoff & $\Delta$ & vH better / worse \\
+\midrule
+SolProp Exp & $\rho_\mathrm{all}$ & 31 & 0.809 & 0.847 & +0.039 & 15 / 7 \\
+SolProp Exp & $\rho_\mathrm{cs}$ & 15 & 0.670 & 0.700 & +0.031 & 7 / 7 \\
+SolProp Exp & abs MAE & 33 & 1.070 & 1.073 & +0.003 & 16 / 17 \\
+SolProp Exp-HighT & $\rho_\mathrm{all}$ & 34 & 0.926 & 0.980 & +0.053 & 10 / 1 \\
+SolProp Exp-HighT & abs MAE & 34 & 2.264 & 1.535 & -0.730 & 23 / 11 \\
+MixtureSolDB pure & $\rho_\mathrm{all}$ & 49 & 0.822 & 0.796 & -0.027 & 10 / 17 \\
+MixtureSolDB pure & $\rho_\mathrm{cs}$ & 21 & 0.845 & 0.824 & -0.021 & 2 / 5 \\
+MixtureSolDB pure & abs MAE & 50 & 0.807 & 0.834 & +0.027 & 22 / 28 \\
+MixtureSolDB binary & $\rho_\mathrm{all}$ & 78 & 0.789 & 0.786 & -0.003 & 44 / 31 \\
+MixtureSolDB binary & $\rho_\mathrm{cs}$ & 77 & 0.800 & 0.788 & -0.012 & 25 / 25 \\
+MixtureSolDB binary & abs MAE & 78 & 0.823 & 0.788 & -0.035 & 46 / 32 \\
+ONSC & $\rho_\mathrm{all}$ & 220 & 0.712 & 0.716 & +0.004 & 72 / 70 \\
+ONSC & $\rho_\mathrm{cs}$ & 147 & 0.667 & 0.676 & +0.009 & 56 / 55 \\
+ONSC & abs MAE & 2422 & 1.182 & 1.194 & +0.012 & 1159 / 1262 \\
+Novartis OOD & $\rho_\mathrm{cs}$ & 294 & 0.497 & 0.503 & +0.006 & 143 / 124 \\
+Pooled pure & $\rho_\mathrm{all}$ & 304 & 0.743 & 0.751 & +0.007 & 103 / 91 \\
+Pooled pure & $\rho_\mathrm{cs}$ & 174 & 0.666 & 0.675 & +0.008 & 64 / 62 \\
+Pooled pure & abs MAE & 2490 & 1.190 & 1.192 & +0.002 & 1196 / 1293 \\
+\bottomrule
+\end{tabular}

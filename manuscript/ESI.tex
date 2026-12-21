@@ -1,0 +1,500 @@
+% Electronic Supplementary Information for the Solvmate 3.0 manuscript.
+%
+% Every table, figure and number below is generated from the raw data by the scripts in esi/
+% (one script per section, s1_*.py ... s8_*.py; shared helpers in esi/common.py). Regenerate with
+%     python esi/make_esi.py        (or: make esi)
+% and build with  pdflatex ESI.tex  (twice). Generated files: esi/generated/, data files: esi/data/.
+%
+% Section numbers S1-S8 are referenced from main.tex ("ESI, Section S2", ...);
+% keep them in this order or update the references there.
+
+\documentclass[9pt,a4paper]{extarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{xurl}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!50!black]{hyperref}
+
+\graphicspath{{esi/generated/}{figures/}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\setlength{\LTcapwidth}{\textwidth}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+
+% Float barrier (as in the placeins package): start a new page only if floats are still pending,
+% so that tables and figures stay within their section.
+\makeatletter
+\newcommand\FloatBarrier{\par\begingroup\let\@elt\relax
+  \edef\@tempa{\@botlist\@deferlist\@dbldeferlist}%
+  \ifx\@tempa\@empty\else\clearpage\fi\endgroup}
+\makeatother
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\smi}[1]{{\ttfamily\scriptsize #1}}
+\newcommand{\logS}{\log S}
+\newcommand{\rhoall}{\rho_\mathrm{all}}
+\newcommand{\rhocs}{\rho_\mathrm{cs}}
+\newcommand{\dHsol}{\Delta H_\mathrm{sol}}
+\newcommand{\source}[1]{\par\smallskip\noindent{\footnotesize\textit{Source:} \code{#1}}\par}
+
+\input{esi/generated/s1_datasets_values}
+\input{esi/generated/s2_temperature_curves_values}
+\input{esi/generated/s3_hyperparameters_values}
+\input{esi/generated/s4_temperature_heads_values}
+\input{esi/generated/s5_external_values}
+\input{esi/generated/s6_per_solvent_values}
+\input{esi/generated/s7_examples_values}
+
+\title{\bfseries Electronic Supplementary Information\\[4pt]
+\large Solvmate 3.0 -- Physics-informed pairwise graph networks for
+temperature-dependent solvent recommendation in the browser}
+\author{Jan Wollschl\"ager}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section*{Reproducibility}
+\addcontentsline{toc}{section}{Reproducibility}
+All tables, figures and numbers of this document are generated from the raw data by one Python script
+per section in \code{manuscript/esi/} (\code{s1\_datasets.py} to \code{s8\_data\_files.py}), which are
+run together by \code{python esi/make\_esi.py}. The scripts read BigSolDB~2.2 and the external data sets
+from the solvmate repository, call the Solvmate~3.0 command-line interface (\code{solvmate train},
+\code{eval}, \code{validate-ext} and \code{rank}) for all model results, and write the LaTeX tables and
+figures that this document includes. Trained checkpoints and command-line outputs are cached and are
+recreated automatically when missing. Unless stated otherwise, models are trained with the protocol of
+the released model (van~'t~Hoff head, $D = 96$, $L = 3$, 60 epochs) on seeds 42, 43 and 44, each seed
+with its own parent-grouped split, and results are given as mean $\pm$ standard deviation over the three
+seeds. The model of seed~42 is identical to the released checkpoint. The source of each table and figure
+is named below it.
+
+% ==========================================================================
+\section{Dataset statistics}
+\label{esi:datasets}
+
+Table~\ref{tab:esi-sources} extends Table~1 of the main text. For the external sets, the counts refer to
+the rows used for evaluation, before the exclusion of BigSolDB~2.2 solutes; the column ``unseen'' gives
+the number of solutes that remain after this exclusion (seed~42), which are the solutes that enter the
+external metrics.
+
+\begin{table}[htbp]
+\centering
+\caption{Statistics of the data sources. Solutes are counted by RDKit canonical SMILES. Solvents:
+distinct solvent systems (mixtures by their components, irrespective of composition). Pairs:
+solute--solvent combinations (for mixtures, per composition), and the share of pairs measured at more
+than one temperature. MW: molecular weight of the solute in g\,mol$^{-1}$. Novartis OOD provides
+ordinal solubility classes at room temperature. The counts refer to the rows used for evaluation and
+are deduplicated by RDKit canonical SMILES; they therefore differ slightly from Table~1 of the main
+text, which counts solutes with the canonicalization of Solvmate~3.0 and its own preprocessing of the
+source files. For ONSC, only pure solvents remain after removing rows flagged \code{DONOTUSE}, reacting
+solutes and solutes that are liquid at room temperature; for Novartis OOD, the one solute that also
+occurs in ONSC is removed (318 instead of 319).}
+\label{tab:esi-sources}
+\input{esi/generated/s1_sources}
+\source{esi/s1\_datasets.py}
+\end{table}
+
+\paragraph{Chemical-space projection.} The chemical-space panel of the dataset figure of the main text
+projects count-based ECFP4 fingerprints (Morgan radius \SIaFpRadius, \SIaFpSize{} bits) of the
+deduplicated solutes of BigSolDB~2.2, ONSC and Novartis OOD with UMAP (\code{n\_neighbors} =
+\SIaUmapNeighbors, \code{min\_dist} = \SIaUmapMinDist, \SIaUmapMetric{} metric, \code{random\_state} =
+\SIaUmapSeed), as implemented in \code{solvmate/sm3/experiments/analyze\_datasets\_mw\_temp\_umap.py}.
+
+\paragraph{Solvents.} BigSolDB~2.2 contains \SIaNSolvents{} solvents with molar solubilities
+(Table~\ref{tab:esi-solvents}). With the parent-grouped split, all of them occur in the training split
+of every seed, except \SIaNotInTrain, whose \SIaNNotInTrainRows{} measurements belong to solutes of the
+validation and test splits only.
+
+\input{esi/generated/s1_solvents}
+\source{esi/s1\_datasets.py}
+
+\paragraph{Tautomers and protonation states in the external sets.} External solutes are excluded from
+the evaluation if they match a BigSolDB~2.2 solute by canonical SMILES, parent connectivity key, PubChem
+CID or CAS number. As no tautomer normalization is performed, tautomers, protonation states and salt
+forms that are drawn differently escape this exclusion. A post-hoc check (Table~\ref{tab:esi-leaks})
+finds \SIaNLeak{} such solutes among the \SIaNUnseen{} unseen external solutes (\SIaPctLeak\,\%),
+\SIaNLeakCs{} of which enter the cross-solvent metric (\SIaPctLeakCs\,\% of \SIaNCs), summed over the
+individual external sets.
+
+\input{esi/generated/s1_leaks}
+\source{esi/s1\_datasets.py; data/s1\_tautomer\_leaks.csv}
+
+% ==========================================================================
+\FloatBarrier
+\section{Temperature curves in BigSolDB~2.2}
+\label{esi:curves}
+
+A temperature curve is the set of measurements of one solute in one solvent; it is analysed if it has
+at least six measurements that span at least 30\,K. This gives \SIbNCurves{} curves with \SIbNObs{}
+measurements. Every curve is fitted by ordinary least squares with a straight line in $T$, with the
+van~'t~Hoff form $A + B\,\phi_1(T)$ and with the (orthogonalised) Apelblat form
+$A + B\,\phi_1(T) + C\,\phi_2(T)$, where $\phi_1 = 1000/T_0 - 1000/T$,
+$\phi_2 = 50\,[\ln(T/T_0) + T_0/T - 1]$ and $T_0 = 298.15$\,K, as in the temperature heads of
+Solvmate~3.0. The apparent enthalpy of solution follows as
+$\dHsol = 1000\ln(10)\,R\,B \approx 19.145\,B$\,kJ\,mol$^{-1}$ ($R$ in kJ\,mol$^{-1}$\,K$^{-1}$)
+(Table~\ref{tab:esi-curves}, Figure~\ref{fig:esi-distributions}).
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the temperature curves of BigSolDB~2.2.}
+\label{tab:esi-curves}
+\input{esi/generated/s2_summary}
+\source{esi/s2\_temperature\_curves.py}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{s2_distributions.pdf}
+\caption{(A) Apparent enthalpies of solution (dotted: 10th and 90th percentile; solid: median).
+(B) Change of $\log_{10}S$ per 10\,K; retrograde curves are left of the orange line. (C) Cumulative
+distribution of $1 - R^2$ of the three fits.}
+\label{fig:esi-distributions}
+\end{figure}
+
+\paragraph{Solvent dependence of $\dHsol$.} The temperature heads of Solvmate~3.0 predict a separate
+slope for every solute--solvent combination. This is supported by the data: $\dHsol$ differs
+systematically between solvents (Figure~\ref{fig:esi-solvent-dh}A), and for the \SIbNSolutesThree{}
+solutes with curves in at least three solvents, the range of $\dHsol$ within a solute has a median of
+\SIbSpreadMedian\,kJ\,mol$^{-1}$ (Figure~\ref{fig:esi-solvent-dh}B).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{s2_solvent_dH.pdf}
+\caption{(A) $\dHsol$ per solvent for the \SIbNSolventsBox{} solvents with at least 150 curves.
+(B) Range (maximum minus minimum) of $\dHsol$ within a solute, for solutes with curves in at least three
+solvents.}
+\label{fig:esi-solvent-dh}
+\end{figure}
+
+\paragraph{Residuals.} A high $R^2$ can hide systematic misfit. Both two-parameter forms leave a
+systematic residual pattern, an inverted U for the line in $T$ and a U for van~'t~Hoff, and their
+Durbin--Watson statistics well below 2 show that the residuals come in runs
+(Table~\ref{tab:esi-residuals}, Figure~\ref{fig:esi-residuals}). The Apelblat form removes most of
+this pattern and roughly halves the typical residual, which is, however, small in absolute terms
+(\SIbRmseVh{} \emph{vs.}\ \SIbRmseAp{} log units).
+
+\begin{table}[htbp]
+\centering
+\caption{Per-curve residual standard deviation ($\sqrt{\mathrm{SSE}/(n-k)}$, log units) and
+Durbin--Watson statistic of the temperature-ordered residuals (2: random residuals).}
+\label{tab:esi-residuals}
+\input{esi/generated/s2_residuals}
+\source{esi/s2\_temperature\_curves.py}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{s2_residuals.pdf}
+\caption{(A) Cumulative distribution of the per-curve residual RMSE. (B) Mean residual as a function
+of the relative position in the measured temperature range of each curve ($-1$: lowest, $+1$: highest
+temperature; error bars: 95\,\% confidence interval of the mean). (C) Distribution of the
+Durbin--Watson statistic.}
+\label{fig:esi-residuals}
+\end{figure}
+
+\paragraph{Curves that violate the straight-line model.} The curves with the largest van~'t~Hoff
+residuals fall into four groups (Figure~\ref{fig:esi-gallery}): curves that mix several solid forms
+(polymorphs, hydrates or solvates; \SIbNMixedForms{} curves), curves combined from disagreeing
+sources (\SIbNMultiSource{} curves with more than one source), single outliers, and genuine curvature.
+Only the last group is a deviation from the temperature law, and only there does the Apelblat term
+help (Table~\ref{tab:esi-groups}).
+
+\begin{table}[htbp]
+\centering
+\caption{Mixed solid forms and multiple sources within a curve, and their median van~'t~Hoff residual.}
+\label{tab:esi-groups}
+\input{esi/generated/s2_groups}
+\source{esi/s2\_temperature\_curves.py}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{s2_gallery.pdf}
+\caption{Examples of the four groups of curves that deviate from a straight line in $1/T$, with the
+van~'t~Hoff (blue) and Apelblat (green) fits and, below each, the residuals. For mixed solid forms and
+disagreeing sources, the points are coloured by solid form or source.}
+\label{fig:esi-gallery}
+\end{figure}
+
+\paragraph{Is the Apelblat curvature term justified?} To judge the functional form itself, curves are
+split by the solid-form label of BigSolDB~2.2 (grouping by solute, solvent and solid form, which yields
+\SIbNCurvesForm{} curves), so that mixed forms do not contaminate the test. Curvature beyond
+van~'t~Hoff is then preferred by AICc in \SIbAiccPct\,\% of the curves, and when the two highest
+temperatures of each curve are held out, the Apelblat form extrapolates better in \SIbExtrapPct\,\%
+(Table~\ref{tab:esi-apelblat}, Figure~\ref{fig:esi-apelblat}). The fitted heat capacities of solution,
+$\Delta C_p = 50 \ln(10)\,R\,C \approx 957\,C$\,J\,mol$^{-1}$\,K$^{-1}$, are mostly positive, as
+expected for the dissolution of a crystal. As discussed in the main text, this gain per curve is small
+compared with the error of predicting the slope of an unseen solute, and the curvature term makes
+extrapolation far outside the training range fragile.
+
+\begin{table}[htbp]
+\centering
+\caption{Apelblat \emph{vs.}\ van~'t~Hoff on the curves split by solid form. Extrapolation test: both
+forms are fitted without the two highest temperatures of a curve and predict them.}
+\label{tab:esi-apelblat}
+\input{esi/generated/s2_apelblat}
+\source{esi/s2\_temperature\_curves.py; data/s2\_apelblat\_vs\_vanthoff\_by\_form.csv}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{s2_apelblat.pdf}
+\caption{(A) Extrapolation error of the two forms per curve (below the diagonal: Apelblat better).
+(B) Fitted $\Delta C_p$, coloured by the significance of the curvature term (nested $F$-test).
+(C) Share of curves with significant curvature by temperature span; labels: median ratio of the
+residual RMSE of van~'t~Hoff and Apelblat.}
+\label{fig:esi-apelblat}
+\end{figure}
+
+% ==========================================================================
+\FloatBarrier
+\section{Hyperparameter selection}
+\label{esi:hyperparameters}
+
+One hyperparameter at a time was varied around the released configuration, everything else fixed, and
+every setting was trained on seeds 42, 43 and 44 (\SIcNTrainings{} trainings, \SIcTrainMinutes\,min in
+total). Only the validation splits were evaluated, at the checkpoint that training keeps. The value with
+the lowest mean validation MAE of the absolute head was kept (Table~\ref{tab:esi-hp},
+Figure~\ref{fig:esi-hp}). Selecting by the average rank over the three validation metrics ($\rhoall$,
+$\rhocs$ and MAE) gives the same values, except for the hidden dimension, where $D = 64$ ranks slightly
+ahead of $D = 96$ (differences of \SIcDSixtyFourAllRho{} in $\rhoall$, \SIcDSixtyFourCsRho{} in
+$\rhocs$ and \SIcDSixtyFourMae{} in MAE, within the variation over seeds;
+Table~\ref{tab:esi-hp-selection}). $w_\mathrm{abs} = 0$ has no absolute scale and is shown for context
+only. Table~\ref{tab:esi-hp-epochs} shows the validation metrics of the released configuration over
+the epochs.
+
+\begin{table}[htbp]
+\centering
+\caption{Validation metrics of the one-at-a-time search (mean $\pm$ standard deviation over seeds
+42--44; best epoch: mean over the seeds of the epoch of the kept checkpoint). $^\ast$Released value.}
+\label{tab:esi-hp}
+\input{esi/generated/s3_results}
+\source{esi/s3\_hyperparameters.py}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Value of each hyperparameter selected by different criteria (mean validation metrics over the
+seeds). The lowest validation MAE is the criterion used; the other columns are given for comparison.}
+\label{tab:esi-hp-selection}
+\input{esi/generated/s3_selection}
+\source{esi/s3\_hyperparameters.py}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Validation metrics of the released configuration over the epochs (mean $\pm$ standard
+deviation over seeds 42--44).}
+\label{tab:esi-hp-epochs}
+\input{esi/generated/s3_epochs}
+\source{esi/s3\_hyperparameters.py}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{s3_hyperparameters.pdf}
+\caption{Validation MAE per hyperparameter value (coloured: seeds; black: mean; dotted: released
+value).}
+\label{fig:esi-hp}
+\end{figure}
+
+% ==========================================================================
+\FloatBarrier
+\section{Temperature heads on external data}
+\label{esi:temperature-heads}
+
+The van~'t~Hoff and Apelblat heads were trained with the protocol of the released model and evaluated
+in-domain and on all external sets (Table~\ref{tab:esi-heads}). Table~\ref{tab:esi-heads-paired}
+compares them solute by solute. The two heads perform similarly within the temperature range of
+BigSolDB~2.2, but on the high-temperature SolProp set the absolute error of the Apelblat head is
+\SIdHighTAp{} \emph{vs.}\ \SIdHighTVh{} log units. Resolved by temperature (Table~\ref{tab:esi-bands}),
+the error of the Apelblat head grows steeply above the highest training temperature (425.8\,K), whereas
+that of the van~'t~Hoff head stays nearly constant; this is why the van~'t~Hoff head was chosen for the
+released model.
+
+\begin{table}[htbp]
+\centering
+\caption{van~'t~Hoff and Apelblat heads, mean $\pm$ standard deviation over seeds 42--44. Pooled pure:
+SolProp Exp and Exp-HighT, MixtureSolDB pure endpoints and ONSC. $\Delta T$ MAE: error of within-solvent
+$\logS$ differences across temperature; $\dHsol$ MAE in kJ\,mol$^{-1}$; $\rho_{\Delta H}$: within-solute
+Spearman coefficient of $\dHsol$.}
+\label{tab:esi-heads}
+\input{esi/generated/s4_heads}
+\source{esi/s4\_temperature\_heads.py}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-solute comparison of the two heads (solute values averaged over seeds 42--44, mean over
+the solutes that both heads score). $\Delta$: van~'t~Hoff minus Apelblat. The per-solute absolute MAE
+is averaged over solutes and therefore differs from the observation-weighted MAE of
+Table~\ref{tab:esi-heads}.}
+\label{tab:esi-heads-paired}
+\input{esi/generated/s4_paired}
+\source{esi/s4\_temperature\_heads.py}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Absolute error on SolProp Exp-HighT by temperature band (mean $\pm$ standard deviation over
+seeds 42--44). Each band is evaluated as a separate external set.}
+\label{tab:esi-bands}
+\input{esi/generated/s4_bands}
+\source{esi/s4\_temperature\_heads.py}
+\end{table}
+
+% ==========================================================================
+\FloatBarrier
+\section{External validation per dataset}
+\label{esi:external}
+
+Table~\ref{tab:esi-benchmarks} gives all metrics of the comparison with Chemprop~v2 and Solvmate~1.0
+shown in the external-validation figure of the main text, and Table~\ref{tab:esi-bench-paired} the
+solute-by-solute comparison. The zero-shot prediction of binary solvent mixtures, which Chemprop cannot
+represent, reaches $\rhocs$ = \SIeBinaryCs{} over \SIeNBinaryObs{} measurements.
+
+\begin{table}[htbp]
+\centering
+\caption{Solvmate~3.0, Chemprop~v2 and (Novartis OOD) Solvmate~1.0 per benchmark, mean $\pm$
+standard deviation over seeds 42--44. Metrics as in Table~\ref{tab:esi-heads}; $\tau_\mathrm{all}$: Kendall
+coefficient over all conditions of a solute (all temperatures and solvents, as $\rhoall$; unlike
+the cross-solvent $\tau_b$ of the main text; on Novartis OOD both coincide); abs $R^2$: coefficient
+of determination of the absolute $\logS$. Metrics that a benchmark
+does not support (single temperature, ordinal classes, fewer than two solutes ranked across solvents)
+are omitted.}
+\label{tab:esi-benchmarks}
+{\setlength{\tabcolsep}{3pt}\input{esi/generated/s5_benchmarks}}
+\source{solvmate/sm3/experiments/chemprop\_vs\_sm3/results/summary.json, sm1\_vs\_sm3/results/summary.json; esi/s5\_external.py}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-solute comparison of Solvmate~3.0 and Chemprop~v2 on the solutes that both models can
+score (solute values averaged over seeds 42--44). $\Delta$: Solvmate~3.0 minus Chemprop~v2. ``Better /
+worse'': number of solutes with a higher (lower) $\rho$ or a lower (higher) MAE for Solvmate~3.0.}
+\label{tab:esi-bench-paired}
+\input{esi/generated/s5_paired}
+\source{solvmate/sm3/experiments/chemprop\_vs\_sm3/results/summary.json; esi/s5\_external.py}
+\end{table}
+
+\paragraph{Similarity to the training set.} The main text bins the external solutes by their maximum
+ECFP4 Tanimoto similarity to the training solutes. Table~\ref{tab:esi-bins} and
+Figure~\ref{fig:esi-bins} compare this with two alternative definitions: the mean similarity to the
+five most similar training solutes, and the mean similarity to all training solutes. The global mean is
+almost uninformative, as nearly all solutes fall below 0.2.
+
+\begin{table}[htbp]
+\centering
+\caption{Solvmate~3.0 on the pooled external set (all sets including mixtures) by similarity bin, for
+three definitions of the similarity to the training solutes (mean $\pm$ standard deviation over seeds
+42--44; solutes and $n_\mathrm{cs}$: mean number of solutes per bin and of those ranked across
+solvents). $\rhocs$ is shown for bins with at least three such solutes; empty bins are omitted.}
+\label{tab:esi-bins}
+\input{esi/generated/s5_bins}
+\source{solvmate validate-ext --out-bins; esi/s5\_external.py}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{s5_bins.pdf}
+\caption{Cross-solvent $\rho$ (top) and absolute MAE (bottom) by similarity bin for the three
+similarity definitions (mean $\pm$ standard deviation over seeds 42--44; numbers: solutes per bin).}
+\label{fig:esi-bins}
+\end{figure}
+
+% ==========================================================================
+\FloatBarrier
+\section{Error analysis by solvent}
+\label{esi:per-solvent}
+
+For this analysis, the models of seeds 42--44 predicted every measurement of the BigSolDB~2.2 test
+solutes of their split (\SIfNInDomain{} predictions over the three seeds) and of the unseen solutes of
+the pooled pure-solvent external set (\SIfNExt), with \code{solvmate rank} and all conditions of a
+solute in one call, as in the workbench. The in-domain MAE of these predictions (\SIfMaeInDomain{} log
+units) equals the in-domain MAE of the 60-epoch models in Tables~\ref{tab:esi-heads} and
+\ref{tab:esi-benchmarks} (Figure~6B of the main text). Table~\ref{tab:esi-per-solvent} lists, per training
+solvent, the error and bias of the absolute head and the effect of the solvent on the cross-solvent
+ranking: for every solute measured near 25\,$^\circ$C ($|T - 298.15\,\mathrm{K}| \leq 5$\,K) in at
+least four solvents, Spearman's $\rho$ of the least-squares ranking is computed with and without the
+solvent; $\Delta\rho_\mathrm{cs} = \rho(\text{without}) - \rho(\text{with})$ is averaged over solutes and
+seeds. \SIfNExtOther{} external measurements are in solvents that are not part of BigSolDB~2.2 and are
+not tabulated. Figure~\ref{fig:esi-bias} shows the bias of the absolute head per solvent.
+
+\input{esi/generated/s6_solvents}
+\source{esi/s6\_per\_solvent.py; data/s6\_per\_solvent.csv}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{s6_bias.pdf}
+\caption{Mean signed error (predicted minus measured) of the absolute head per solvent for the 30
+most frequent solvents of the test splits (shown where the respective set has at least 30
+measurements), pooled over seeds 42--44.}
+\label{fig:esi-bias}
+\end{figure}
+
+% ==========================================================================
+\FloatBarrier
+\section{Example rankings for further solutes}
+\label{esi:examples}
+
+In addition to the four cases of the main text, Figure~\ref{fig:esi-examples} shows the rankings of the
+released model for eight further external solutes. They were selected by a fixed rule: unseen,
+drug-sized solutes (largest fragment 200--600\,g\,mol$^{-1}$, at least one ring, at most five
+hydrogen-bond donors and ten acceptors) of SolProp Exp, MixtureSolDB pure and ONSC that are measured
+near 25\,$^\circ$C in 8--20 solvents, excluding the tautomer cases of Section~\ref{esi:datasets} and the
+main-text examples. Of the \SIgNCandidates{} candidates (median $\rhocs = \SIgMedianRho$), eight at
+evenly spaced positions of the ranking by $\rhocs$ are shown, so that good and poor rankings are
+represented alike (Table~\ref{tab:esi-examples}).
+
+\begin{table}[htbp]
+\centering
+\caption{The further examples: number of solvents, maximum ECFP4 Tanimoto similarity to the training
+solutes, cross-solvent Spearman coefficient and absolute MAE of the released model.}
+\label{tab:esi-examples}
+\input{esi/generated/s7_examples}
+\source{esi/s7\_examples.py}
+\end{table}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{s7_examples.pdf}
+\caption{Measured (left) and predicted (right) order of the solvents for the further examples, with the
+measured and predicted $\logS$ (mol\,L$^{-1}$). Red: solvents whose predicted rank differs from the
+measured one by at least $\max(3, n/6)$ positions.}
+\label{fig:esi-examples}
+\end{figure}
+
+% ==========================================================================
+\FloatBarrier
+\section{Data files}
+\label{esi:files}
+
+The following files are deposited with the ESI (folder \code{manuscript/esi/data/}); they are written by
+the scripts of this document. Together with BigSolDB~2.2 and the public external sets, they allow the
+splits and all per-solute results to be reproduced and reused.
+
+\begin{table}[htbp]
+\centering
+\caption{Data files deposited with the ESI.}
+\label{tab:esi-files}
+\input{esi/generated/s8_files}
+\source{esi/s8\_data\_files.py}
+\end{table}
+
+\end{document}

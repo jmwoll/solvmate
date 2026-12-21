@@ -1,0 +1,22 @@
+\footnotesize
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+benchmark & metric & solutes & Chemprop v2 & Solvmate 3.0 & $\Delta$ & SM3 better / worse \\
+\midrule
+SolProp Exp & $\rho_\mathrm{all}$ & 31 & 0.795 & 0.847 & +0.052 & 14 / 3 \\
+SolProp Exp & $\rho_\mathrm{cs}$ & 15 & 0.614 & 0.700 & +0.087 & 12 / 3 \\
+SolProp Exp & abs MAE & 33 & 1.193 & 1.073 & -0.120 & 21 / 12 \\
+SolProp Exp-HighT & $\rho_\mathrm{all}$ & 34 & 0.972 & 0.980 & +0.007 & 2 / 4 \\
+SolProp Exp-HighT & abs MAE & 34 & 1.462 & 1.535 & +0.073 & 15 / 19 \\
+MixtureSolDB pure & $\rho_\mathrm{all}$ & 48 & 0.732 & 0.793 & +0.062 & 16 / 15 \\
+MixtureSolDB pure & $\rho_\mathrm{cs}$ & 21 & 0.597 & 0.824 & +0.227 & 12 / 4 \\
+MixtureSolDB pure & abs MAE & 50 & 0.923 & 0.834 & -0.089 & 27 / 23 \\
+ONSC & $\rho_\mathrm{all}$ & 140 & 0.601 & 0.675 & +0.075 & 84 / 50 \\
+ONSC & $\rho_\mathrm{cs}$ & 139 & 0.599 & 0.678 & +0.079 & 80 / 41 \\
+ONSC & abs MAE & 2390 & 1.149 & 1.195 & +0.047 & 1148 / 1241 \\
+Pooled pure & $\rho_\mathrm{all}$ & 228 & 0.701 & 0.737 & +0.036 & 100 / 85 \\
+Pooled pure & $\rho_\mathrm{cs}$ & 165 & 0.602 & 0.674 & +0.072 & 94 / 50 \\
+Pooled pure & abs MAE & 2456 & 1.148 & 1.194 & +0.046 & 1183 / 1272 \\
+Novartis OOD & $\rho_\mathrm{cs}$ & 294 & 0.481 & 0.503 & +0.022 & 158 / 113 \\
+\bottomrule
+\end{tabular}

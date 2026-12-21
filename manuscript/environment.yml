@@ -1,0 +1,17 @@
+# Python environment for the manuscript analysis notebooks.
+#   micromamba create -p ./.conda-env -f environment.yml
+#   micromamba run -p ./.conda-env jupyter lab
+name: sm3-manuscript
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - seaborn
+  - rdkit
+  - jupyterlab
+  - nbconvert
+  - ipykernel
